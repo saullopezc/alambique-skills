@@ -56,7 +56,7 @@ seguridad y de datos tienen su propio dueño: `references/seguridad.md` y
 
 | # | Principio | Cómo falla | Nivel |
 |---|-----------|------------|-------|
-| **G-01** | **El idioma lo fija el proyecto, y es uno solo para cada cosa:** identificadores, ficheros y commits por un lado; comentarios y mensajes al usuario por otro. Sin convención previa, inglés para lo primero. | La mezcla obliga a adivinar en cada búsqueda. | DETALLE |
+| **G-01** | **El código va en inglés; la documentación, los comentarios y los commits, en el idioma del repositorio.** Código son identificadores y nombres de fichero. Lo que ya está en otro idioma no se traduce: lo que se construye o se modifica va en inglés, aunque conviva con lo anterior. | Traducir lo existente es un cambio sin valor que rompe referencias; seguir en otro idioma lo nuevo alarga la deuda. | DETALLE |
 | **G-02** | **Nombres que revelan intención y salen del vocabulario del negocio, funciones cortas, sin duplicación, efectos ocultos ni código muerto.** Los comentarios explican el porqué, no el qué. | El siguiente cambio se hace sin entender y rompe lo que no se ve. | DEBERÍA; el código muerto o comentado, BLOQUEANTE |
 | **G-03** | **Todo error se comprueba donde ocurre y nunca se descarta; al envolverlo se conserva la causa.** Fallar ruidosamente, nunca en silencio. | Se sigue con un estado inválido y el fallo aparece lejos de su origen. | BLOQUEANTE |
 | **G-04** | **Todo recurso se libera en todos los caminos,** con la construcción del lenguaje que lo garantiza. | Con un error en medio no se cierra: conexiones o descriptores agotados bajo carga. | BLOQUEANTE |

@@ -52,9 +52,14 @@ Uso:
   Códigos de salida en uso manual: 0 guardado o ya guardado, 1 no se guardó
   nada, 2 argumentos incorrectos. En modo hook, siempre 0.
 
-Como hook va en SessionStart con matcher "compact" — después de compactar, que
-es cuando el resumen existe en el transcript; en PreCompact aún no se ha
-escrito. Corre sin turno, y su alcance es ese: leer el transcript de la sesión
+Como hook va en SessionStart con matcher "compact". Ni ahí está aún el resumen
+nuevo: Claude Code lo vuelca al .jsonl después de que el hook responde (medido
+el 2026-12-09: el hook guardaba siempre el resumen de la compactación
+anterior, y en la primera, ninguno). Por eso el hook responde en el acto y deja
+un proceso hijo, desligado de la sesión, que espera hasta 120 s
+(ALAMBIQUE_COMPACT_ESPERA) a que aparezca una frontera de compactación de
+ahora seguida de su resumen, y la guarda; en PreCompact tampoco existe.
+Corre sin turno, y su alcance es ese: leer el transcript de la sesión
 y escribir en la capa local ignorada y en su registro; nada más. El alta
 caduca en la fecha de --caduca; `instalar.sh` la renueva y `instalar.sh
 --quitar` la retira antes.
@@ -76,7 +81,7 @@ Requisitos: Python 3.8+, sin dependencias externas.
 Author       : Saul López
 Created Date : 2026-08-24
 Modified By  : Saul López
-Modified Date: 2026-10-14
+Modified Date: 2026-12-09
 """
 
 import json
@@ -125,7 +130,8 @@ def texto_de(content) -> str:
 def extract_summary(jsonl_path: Path) -> tuple:
     """
     Recorre el transcript y devuelve (resumen, sello, hubo_frontera):
-      - resumen       : texto del último resumen de compactación, o None
+      - resumen       : texto del resumen que sigue a la última frontera de
+                        compactación, o None si esa frontera aún no lo tiene
       - sello         : timestamp ISO del último evento compact_boundary, o None
       - hubo_frontera : si el transcript registra alguna compactación
 
@@ -155,6 +161,9 @@ def extract_summary(jsonl_path: Path) -> tuple:
             if tipo == "system" and obj.get("subtype") == "compact_boundary":
                 hubo_frontera = True
                 sello = obj.get("timestamp")
+                # Each summary follows its boundary: one seen before belongs to
+                # an earlier compaction, not to this one.
+                marcado = por_frase = None
                 continue
             if tipo != "user":
                 continue
@@ -300,7 +309,7 @@ def items_abiertos(operacion: Path) -> list:
     return items
 
 
-def recordatorio_operacion(project_dir: Path, output_path: Path) -> str:
+def recordatorio_operacion(project_dir: Path, output_path: Path, pendiente: bool = False) -> str:
     """
     El resumen automático no distingue lo que se vigila de lo que solo se
     hizo, y separarlo exige criterio: lo escribe el asistente o se pierde.
@@ -312,7 +321,8 @@ def recordatorio_operacion(project_dir: Path, output_path: Path) -> str:
     con_estado = operacion.is_dir()
     donde = f"actualiza el estado en {operacion}/:" if con_estado else "anota donde el proyecto lleve su estado"
     lineas = [
-        "Sesión compactada. El resumen completo quedó en:",
+        "Sesión compactada. El resumen se está guardando, en segundo plano, en:"
+        if pendiente else "Sesión compactada. El resumen completo quedó en:",
         f"  {output_path}",
         "",
         f"ANTES de seguir con la tarea, {donde}",
@@ -422,35 +432,95 @@ def guardar(args: list, evento: dict, es_hook: bool, caduca: "str | None") -> in
         print(f"Proyecto : {project_dir}")
         print(f"Sesión   : {jsonl_path.name}  ({jsonl_path.stat().st_size // 1024} KB)")
 
-    # El hook corre justo al cerrar la compactación y el resumen puede no
-    # estar volcado aún al .jsonl: se reintenta antes de darlo por ausente.
-    intentos = 5 if es_hook else 1
-    summary = compact_ts = None
-    hubo_frontera = False
-    for n in range(intentos):
-        summary, compact_ts, hubo_frontera = extract_summary(jsonl_path)
-        if summary:
-            break
-        if n + 1 < intentos:
-            time.sleep(1)
+    capa = capa_local(project_dir)
+    if es_hook:
+        # Claude Code writes the new summary only after the hook returns, so
+        # waiting here would always see the previous one. A detached child
+        # waits for it; the hook answers at once.
+        desde = time.time() - MARGEN_FRONTERA
+        if lanzar_espera():
+            return guardar_cuando_aparezca(capa, jsonl_path, desde)
+        print(recordatorio_operacion(capa, directorio_contexto(capa), pendiente=True))
+        return 0
 
+    summary, compact_ts, hubo_frontera = extract_summary(jsonl_path)
     if not summary:
         if hubo_frontera:
-            raise Fin(1, "el transcript registra una compactación pero no se reconoce su resumen")
+            raise Fin(1, "la última compactación del transcript aún no tiene un resumen reconocible")
         raise Fin(1, "el transcript no contiene ningún resumen de compactación")
 
-    capa = capa_local(project_dir)
     output_path, es_nuevo = save_summary(capa, summary, compact_ts)
-    registrar("hook" if es_hook else "manual", "guardado" if es_nuevo else "ya-guardado",
+    registrar("manual", "guardado" if es_nuevo else "ya-guardado",
               f"{output_path} (transcript {jsonl_path.name})")
-
-    if es_hook:
-        print(recordatorio_operacion(capa, output_path))
-    elif es_nuevo:
+    if es_nuevo:
         print(f"Guardado : {output_path}")
     else:
         print(f"Sin cambios: este resumen ya estaba guardado en {output_path}")
     return 0
+
+
+# ---------------------------------------------------------------------------
+# Espera desatendida del resumen (modo hook)
+# ---------------------------------------------------------------------------
+
+# A boundary this many seconds older than the hook still counts as this one.
+MARGEN_FRONTERA = 60
+ESPERA_MAXIMA = int(os.environ.get("ALAMBIQUE_COMPACT_ESPERA", "120"))
+INTERVALO = 2
+
+
+def epoch_de(sello) -> "float | None":
+    """El sello ISO del transcript como segundos epoch, o None si no se lee."""
+    try:
+        return datetime.fromisoformat(sello.replace("Z", "+00:00")).timestamp()
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def lanzar_espera() -> bool:
+    """
+    Se desdobla: devuelve False en el proceso del hook, que responde ya, y
+    True en un hijo desligado de la sesión y de sus tuberías, para que el
+    harness no lo espere. Sin fork (otro sistema) no hay hijo: el hook
+    responde igual y el resumen se guarda a mano.
+    """
+    if not hasattr(os, "fork"):
+        return False
+    if os.fork() != 0:
+        return False
+    os.setsid()
+    nulo = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(nulo, fd)
+    return True
+
+
+def guardar_cuando_aparezca(capa: Path, jsonl_path: Path, desde: float) -> int:
+    """
+    En el hijo: espera hasta ESPERA_MAXIMA segundos a que el transcript tenga
+    una frontera de compactación posterior a `desde` seguida de su resumen, y
+    la guarda. Cada desenlace queda en el registro (R-09). Nunca sale por
+    excepción: nadie la vería.
+    """
+    try:
+        limite = time.time() + ESPERA_MAXIMA
+        while True:
+            summary, compact_ts, _ = extract_summary(jsonl_path)
+            sello = epoch_de(compact_ts)
+            if summary and sello is not None and sello >= desde:
+                output_path, es_nuevo = save_summary(capa, summary, compact_ts)
+                registrar("hook", "guardado" if es_nuevo else "ya-guardado",
+                          f"{output_path} (transcript {jsonl_path.name})")
+                return 0
+            if time.time() >= limite:
+                registrar("hook", "no-guardado",
+                          f"en {ESPERA_MAXIMA} s no apareció el resumen de esta compactación "
+                          f"(transcript {jsonl_path.name})")
+                return 0
+            time.sleep(INTERVALO)
+    except Exception as e:  # noqa: BLE001 - detached: log and exit
+        registrar("hook", "no-guardado", f"error inesperado, {type(e).__name__}: {e}")
+        return 0
 
 
 def main() -> int:

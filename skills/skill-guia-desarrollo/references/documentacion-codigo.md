@@ -44,7 +44,7 @@ shell ni las extensiones que no mira: eso se revisa al preparar el commit.
 ## Cabecera mínima
 
 Todo documento declara `clasificacion` y `responsable` (R-01 y R-11). La llevan tal cual
-los que no son nodos —los ficheros de un plan (`fases.md`), el reporte de una
+los que no son nodos —los ficheros de `docs/sdd/` (`sdd.md`), el reporte de una
 evidencia (`validacion.md`)—; un nodo añade los campos de `documentar.md`.
 
 ```

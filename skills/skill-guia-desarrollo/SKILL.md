@@ -1,6 +1,6 @@
 ---
 name: skill-guia-desarrollo
-description: Baseline de ingeniería para cualquier lenguaje — proceso, arquitectura, seguridad, pruebas, revisión y documentación. Activar al crear, diseñar, refactorizar o estructurar código; y con "arquitectura", "clean architecture", "SOLID"; "seguridad", "OWASP", "secretos", "sanitizar input"; "tests", "cobertura", "casos límite", "validar el cambio", "evidencia de QA"; "code review", "revisa el PR"; "SQL", "query lenta", "N+1"; "Docker"; "logging"; "commit", "ramas", "CI", "pre-commit"; "contrato de salida"; "autoría"; "documenta este proyecto", "ADR"; "planifica este cambio", "multifase"; "buenas prácticas". Cubre TAMBIÉN el lenguaje concreto, como principios y sin recetas de framework — C (.c .h, punteros, memoria, embebido; de C++ solo lo común), Java/JVM (.java), Python (.py, asyncio), Perl (.pl .pm .t, regex) — activar igual con "revisar <lenguaje>"; el detalle, en references/lenguajes/<lenguaje>.md, bajo demanda. Es la capa base de cualquier trabajo de código.
+description: Baseline de ingeniería para cualquier lenguaje — proceso, arquitectura, seguridad, pruebas, revisión y documentación. Activar al crear, diseñar, refactorizar o estructurar código; y con "arquitectura", "clean architecture", "SOLID"; "seguridad", "OWASP", "secretos", "sanitizar input"; "tests", "cobertura", "casos límite", "validar el cambio", "evidencia de QA"; "code review", "revisa el PR"; "SQL", "query lenta", "N+1"; "Docker"; "logging"; "commit", "ramas", "CI", "pre-commit"; "contrato de salida"; "autoría"; "documenta este proyecto", "ADR"; "planifica este cambio", "multifase"; "SDD", "spec", "constitución", "proyecto nuevo"; "buenas prácticas". Cubre TAMBIÉN el lenguaje concreto, como principios y sin recetas de framework — C (.c .h, punteros, memoria, embebido; de C++ solo lo común), Java/JVM (.java), Python (.py, asyncio), Perl (.pl .pm .t, regex) — activar igual con "revisar <lenguaje>"; el detalle, en references/lenguajes/<lenguaje>.md, bajo demanda. Es la capa base de cualquier trabajo de código.
 ---
 
 # Baseline de Ingeniería
@@ -21,25 +21,28 @@ se nombra. Leer la especificación vigente antes de escribir la primera línea.
 | Módulos de un producto o dominio concreto | la guía del producto o del proyecto, si existe; si no, `references/validacion.md` |
 | Todo lo demás (criterio de ingeniería) | las **referencias** de aquí abajo |
 
-## Proceso
+## Proceso — SDD (desarrollo guiado por especificación)
 
-1. **Entender primero:** problema, usuarios, alcance y lo que queda **fuera** de
-   alcance. Decisión que falta → preguntar; nunca suponer.
-2. **Especificar antes de codificar:** criterios de aceptación numerados y
-   comprobables ("cuando `<evento>`, el sistema `<respuesta>`"; "si `<fallo>`,
-   entonces `<respuesta>`"), casos límite (vacío, duplicado, corrupto, límites,
-   concurrencia), requisitos no funcionales y preguntas abiertas.
-3. **Revisar la especificación como crítico:** ambigüedades, contradicciones, casos
-   ausentes. Detectar, no resolver.
-4. **Planificar:** módulos, modelo de datos, interfaces, decisiones con su
-   alternativa descartada. Cada requisito mapea a un componente.
-5. **Trocear** en tareas de <30 min, ordenadas por dependencia, cada una con su
-   "terminado cuando" verificable.
-6. **Implementar de una en una:** prueba primero, suite completa, marcar y parar.
-   **Nunca avanzar en rojo** (`references/qa.md`).
-7. **Validar requisito por requisito** → `references/qa.md`. Si el cambio toca una
-   salida que otro sistema consume → `references/contrato-salida.md` antes de cerrar.
-8. **Cambio de alcance:** primero la especificación, se enseña el diff, luego el código.
+Todo proyecto y todo cambio pasan por las cinco fases de `references/sdd.md`, con la
+profundidad que pida su tamaño. **Si faltan la spec, la constitución, las definiciones o
+las convenciones, se crean y se documentan en `docs/sdd/` antes de codificar** (en un
+proyecto existente, se extraen del código y se confirman, no se inventan).
+
+1. **Constitución** — el marco del proyecto: principios, definiciones, convenciones, estilos.
+2. **Especificación** — problema, alcance y **fuera** de alcance, criterios de aceptación
+   numerados y comprobables, casos límite, no funcionales.
+3. **Clarificación** — revisar la spec como crítico: ambigüedades, contradicciones, casos
+   ausentes. Detectar y preguntar; decisión que falta → preguntar, nunca suponer.
+4. **Plan** — módulos, datos, interfaces, decisiones con su alternativa descartada; cada
+   requisito mapea a un componente.
+5. **Tareas** — de < 30 min, por dependencia, con «terminado cuando». Se implementan **de
+   una en una**: prueba primero, suite completa, marcar y parar. **Nunca avanzar en rojo**;
+   validar requisito por requisito (`references/qa.md`). Si toca una salida que otro
+   sistema consume → `references/contrato-salida.md` antes de cerrar.
+
+**Cambio de alcance:** vuelve a la fase 2 —spec, diff, luego código—. Lo que surge y no
+es del cambio en curso va a `pendientes/`. Cómo encajan urgencias, seguimiento,
+pendientes, planificación y sugerencias en este ciclo → `references/sdd.md`.
 
 ## Arquitectura
 
@@ -128,7 +131,7 @@ Cada una es compacta: las reglas necesarias de su materia y, donde hace falta, e
 | `docker.md` | Capas, no-root, multi-stage, imagen que soporta QA |
 | `documentar.md` | Grafo de conocimiento en `docs/`, proporcionalidad, frontmatter, dónde cae un incidente (+ `documentar/plantillas/`) |
 | `documentar/grafo-conocimiento.md` | Nodos y enlaces del grafo, y el script que lo valida |
-| `fases.md` | Plan por fases: cuándo toca, su estructura, las fases y el registro de cambios |
+| `sdd.md` | SDD: las cinco fases, profundidad por tamaño, `docs/sdd/`, ciclo de vida de los items de estado, spec grande entre sesiones (+ `sdd/plantillas/`) |
 | `validacion.md` | Validar sin framework de test, A/B contra la versión liberada, evidencia en `_local/qa/` |
 | `contrato-salida.md` | Cambiar algo que otro sistema consume: las 6 preguntas de la pérdida de información |
 | `documentacion-codigo.md` | Comentarios, autoría y sellado `Modified By`, cabecera mínima de documento |

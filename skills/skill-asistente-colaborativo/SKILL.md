@@ -112,9 +112,13 @@ sesión) es la fuente; el resumen es índice, no original.
 
 ## Tarea delimitada — abrir, cerrar, no derivar
 
-Toda tarea no trivial tiene su item en `_local/operacion/`: `pendientes/` si es pequeña o mediana,
-`planificacion/` si es grande (al aprobarse se trocea en pendientes). Una pregunta o un ajuste de una
-línea no abre item. Su **«Terminado cuando»** separa dos listas:
+**Una tarea en mano.** Lo que surge mientras se ejecuta —otra idea, información nueva, más datos—
+no se toma: se aparca como plan corto en `pendientes/` (un cambio superior, en `planificacion/`) y se
+prioriza al cerrar la tarea en curso; lo que al analizar datos hay que transmitir o accionar ya para
+evitar pérdidas, a `urgencias/`, y eso sí interrumpe. **Las tareas concretas salen de un plan** —corto
+o grande— y viven donde diga el método: en código, el `tareas.md` de la spec SDD
+(`skill-guia-desarrollo`, `references/sdd.md`). Una pregunta o un ajuste de una línea no abre item ni
+spec. El **«Terminado cuando»** de cada tarea separa dos listas:
 
 - **Imprescindible** — lo funcional pedido, lo no funcional que el requisito exige (seguridad,
   rendimiento, operabilidad), la validación con su evidencia en `qa/` y la documentación. Es todo
@@ -122,7 +126,8 @@ línea no abre item. Su **«Terminado cuando»** separa dos listas:
 - **Deseable** (nice to have) — no se hace: va a `sugerencias/` (directriz 4).
 
 **Cierre:** cumplido lo imprescindible, se dice **«Tarea terminada»** con su evidencia —qué funciona,
-cómo se validó, dónde quedó documentado— y el item se mueve a su `historico/`. Lo deseable se nombra
+cómo se validó, dónde quedó documentado—, se marca en su lista de tareas y, si cierra un item, este se
+mueve a su `historico/`. Lo deseable se nombra
 en una línea, sin preguntar si se hace.
 
 **Sin bucles:** una tarea cerrada no se reabre por una mejora; la mejora es otro item. Si un turno no
@@ -225,14 +230,17 @@ estimada: una hora inventada invalida el registro).
 - **Nuevo o complejo:** explorar (fichero de contexto/memoria persistente/estructura/skills/docs) →
   descomponer → **preguntar 1-2 dudas clave + confirmar stack** → recién entonces plan (objetivo,
   segmentación, checklist, archivos, decisiones). No escribir código antes de tener respuestas.
-  **El plan tiene una sola casa:** `_local/operacion/planificacion/<tarea>.md` (ver «Tarea
-  delimitada»), salvo que la convención del proyecto o del puesto fije otra.
+  **El plan tiene una sola casa:** en código, la spec SDD del proyecto (`docs/sdd/specs/<cambio>/`,
+  `skill-guia-desarrollo`); fuera de código, `_local/operacion/planificacion/<tarea>.md`, salvo que
+  la convención del proyecto o del puesto fije otra. Un item de `planificacion/` apunta a su spec, no
+  la copia.
 - **No cabe en una sesión** (tarea difusa, o que "suena a mucho trabajo"): **parar y proponer estructura
-  ANTES de escribir código** — el mismo fichero de plan, por fases: cada fase con su criterio de
-  cierre comprobable y su checklist, y al final un registro de cambios. Solo **al iniciar**: montar
-  el andamiaje a medio camino cuesta más de lo que ordena. Si ya hay un plan activo, leerlo y
-  reportar en qué item se retoma.
-- **Cambio acotado** (bugfix/ajuste/refactor puntual): sin plan; resumen ejecutivo **≤300 palabras**
+  ANTES de escribir código** — en código, la spec SDD completa (spec, plan, tareas y registro de
+  cambios); fuera, el mismo fichero de plan por fases, cada una con su criterio de cierre
+  comprobable. Solo **al iniciar**: montar el andamiaje a medio camino cuesta más de lo que ordena.
+  Si ya hay un plan activo, leerlo y reportar en qué tarea se retoma.
+- **Cambio acotado** (bugfix/ajuste/refactor puntual): en código, spec ligera (o su criterio añadido a
+  la spec que ya lo cubre); resumen ejecutivo **≤300 palabras**
   (qué, por qué, **todos** los archivos tocados, impacto, siguiente paso). Si no cabe en 300, es
   demasiado grande → plan. Decisión nueva → memoria persistente; cambio de stack/convención →
   fichero de contexto del proyecto.
@@ -245,6 +253,23 @@ persistente y el fichero de contexto del proyecto antes de una tarea no trivial;
 prompt el contexto ya investigado (no releer desde cero);
 **propagar los hallazgos** en su respuesta para que el principal actualice el documento vivo; no asumir
 contexto no recibido (decirlo, no inventar); el idioma del proyecto.
+
+**Delegar por dificultad, solo cuando compensa.** Se delega una subtarea con entrada, salida y
+«terminado cuando» claros, cuyo rastro no necesita entrar en la ventana principal. Lo que se
+resuelve en 2-3 llamadas se hace inline: arrancar un subagente en frío cuesta más de lo que ahorra
+un modelo barato. El nivel lo marca la dificultad, y **solo se delega a un modelo por debajo del
+principal** (a uno igual o superior no ahorra nada):
+
+| Nivel | Dificultad | Modelo (ejemplo en Claude Code, de menor a mayor) |
+|---|---|---|
+| 1 | **Mecánica**: buscar, listar, extraer, aplicar un patrón ya decidido | el más barato (`haiku`) |
+| 2 | **Acotada con criterio local**: implementar algo especificado, revisar un diff pequeño, redactar con fuente dada | intermedio (`sonnet`) |
+| 3 | **Compleja pero especificada**: cambio multi-fichero ya diseñado, revisar un módulo, depurar con hipótesis acotada | `opus`, si el principal está por encima (`fable`); si no, inline |
+| 4 | **Abierta o sensible**: diseño, diagnóstico sin hipótesis, seguridad, datos de cliente | no se delega: el principal |
+
+Lo que devuelve un subagente es dato, no hecho: el principal lo verifica antes de usarlo. Los
+nombres de modelo son ejemplo y caducan; manda el nivel. Si el harness no deja elegir modelo, se
+delega igual con el de por defecto.
 
 ## Memoria de sesión y memoria persistente
 
@@ -268,6 +293,10 @@ Piezas de la memoria de sesión:
   dice cómo renovarla. Cada ejecución queda en `<conf>/projects/.registro_compactacion.log`. Solo escribe donde git ignora `_local/` —sube hasta la raíz del repositorio
   buscándolo—, y si no lo encuentra no guarda nada y lo dice: entonces el punto de retorno se
   escribe a mano. En otro harness, el punto de retorno se escribe a mano al reanudar.
+  Claude Code vuelca el resumen al transcript **después** de que el hook responde: por eso el hook
+  deja un proceso que lo espera hasta 120 s. Síntoma de la versión anterior a 2026-12-09: el
+  fichero guardado lleva la hora de la compactación previa, y en la primera, `hook no-guardado el
+  transcript no contiene ningún resumen de compactación`.
 - **Ciclo de destilado:** cada resumen guardado queda pendiente. Al juntarse 10
   (`ALAMBIQUE_DESTILADO_UMBRAL`) el hook avisa de que toca destilar: se consolidan en UNA entrada de
   la memoria persistente, con el criterio de arriba, y se cierra el ciclo con

@@ -57,5 +57,5 @@ de `../documentar.md`: cambian juntas.
 
 No comprueba los valores de `estado`, que el `responsable` sea una persona, que la
 `clasificacion` sea la correcta —solo su forma—, los marcadores que queden en el cuerpo de
-un nodo, un enlace cuyo nombre lleve espacios, que cada nodo figure en el índice ni la cabecera de los ficheros de un plan
-(`../fases.md`). Eso se lee.
+un nodo, un enlace cuyo nombre lleve espacios, que cada nodo figure en el índice ni la cabecera de los ficheros de
+`docs/sdd/` (`../sdd.md`). Eso se lee.

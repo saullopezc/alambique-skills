@@ -14,10 +14,9 @@ Dos reglas, y la segunda es la que ahorra tiempo de verdad:
    código, de mirar logs o de formular una hipótesis. Si ya nos pasó, la
    respuesta está escrita; si no está, este incidente la escribirá.
 
-**Qué es la base de conocimiento:** por defecto, la sección «Incidencias
-frecuentes» del manual de operación del proyecto,
-`docs/runbook-operacion.md` (Parte C); si el proyecto ya tiene un runbook o
-un manual de operación, es ese. La acompañan el resto de `docs/` y dos
+**Qué es la base de conocimiento:** la sección «Si algo falla» de los
+runbooks del proyecto (`docs/runbook-*.md`). Si no hay ninguno, se crea el
+manual de operación, `docs/runbook-operacion.md`, con la forma de la Parte C. La acompañan el resto de `docs/` y dos
 fuentes de la capa local `_local/` (un directorio de la raíz del proyecto
 que no debe versionarse): `_local/context/`, la memoria de sesión, y
 `_local/qa/`, la evidencia de las validaciones.
@@ -61,9 +60,10 @@ que la primera vez.
 
 | Fuente | Qué contiene |
 |---|---|
+| Fichero de contexto del proyecto («Trampas conocidas») | Lo que ya rompió una vez, una línea por trampa |
 | `docs/**/runbook-*.md` | Procedimientos e incidencias, por síntoma |
 | `docs/**/*.md` con «índice por síntoma» | Punto de entrada de los runbooks |
-| Memoria persistente del harness, si la ofrece | Lineamientos, decisiones vigentes y trampas de este proyecto |
+| Memoria persistente del harness, si la ofrece | Lineamientos y decisiones vigentes de este proyecto |
 | `_local/context/` | Memoria de sesión: la crónica de sesiones previas |
 | `_local/qa/` | Evidencia de validaciones: qué se probó y con qué resultado |
 | `git log --grep` | El commit que introdujo o arregló algo parecido |
@@ -125,8 +125,8 @@ o infraestructura, y al resolver cualquier incidente.
 |---|---|
 | **Análisis de un flujo o sistema** | Documento de análisis **con diagrama** (ver B.2 bis) |
 | Cambio de código o arquitectura | Documento as-built / arquitectura implementada |
-| Arreglo de un fallo | **Entrada de incidente** (formato B.2) en «Incidencias frecuentes» del runbook + commit explicativo |
-| Trampa del entorno o herramienta | Runbook de operación + memoria persistente (si el harness la ofrece) |
+| Arreglo de un fallo | En «Si algo falla» del runbook que cubre ese procedimiento —si no hay, el de operación (Parte C)—: una fila si cabe; si no, una **entrada de incidente** (formato B.2) bajo la tabla. Más un commit explicativo |
+| Trampa del entorno o herramienta | Una línea en «Trampas conocidas» del fichero de contexto del proyecto; el detalle, en el runbook |
 | Decisión con alternativas descartadas | ADR o sección de decisiones del plan |
 | Validación con evidencia | `_local/qa/YYYYMMDD_HHMMSS_<asunto>/` (`REPORTE.md` + `salidas/`, ver B.5) |
 | Cambio de parámetro o config | Documento de configuración + `.env.example` |
@@ -259,10 +259,11 @@ Se reporta lo **medido** y **cómo reproducirlo**, marcando medido/deducido/supu
 Cada cosa tiene un sitio, y solo uno:
 
 - **El documento** describe ESTE sistema.
-- **La memoria persistente** (la que el harness conserva entre sesiones, si
-  la ofrece) guarda lo que cambia cómo se trabaja en ESTE proyecto:
-  lineamientos, decisiones vigentes y trampas del entorno. No la crónica:
-  esa es la memoria de sesión, `_local/context/`.
+- **El fichero de contexto del proyecto** guarda sus trampas, una línea
+  cada una en «Trampas conocidas»: se versiona y se carga en cada sesión.
+- **La memoria persistente** guarda lineamientos y decisiones vigentes de
+  ESTE proyecto (definición: `skill-asistente-colaborativo`). No la
+  crónica: esa es la memoria de sesión, `_local/context/`.
 - **Una skill** acumula el saber transversal: la lección o la técnica que
   sirve en otros proyectos. Se escribe en la **fuente** de la skill que
   corresponda —esta u otra—, o en una skill propia del puesto o del
@@ -273,11 +274,15 @@ Cada cosa tiene un sitio, y solo uno:
 ## Parte C — El manual de operación y soporte
 
 Si el proyecto no tiene runbook operativo, crearlo
-(`docs/runbook-operacion.md`). Estructura que funciona
-tanto para una persona como para un asistente:
+(`docs/runbook-operacion.md`). Es un runbook más de `docs/`: con
+`skill-guia-desarrollo` instalada, parte de su plantilla
+(`references/documentar/plantillas/runbook.md`) y de su frontmatter de nodo;
+sola, basta con esta forma, para una persona y para un asistente:
 
 ```markdown
 ---
+id: runbook-operacion
+tipo: runbook
 clasificacion: <C0 | C1>
 responsable: <persona que responde>
 ---
@@ -293,7 +298,7 @@ responsable: <persona que responde>
 ## 2. Diagnóstico rápido           ← comandos + cómo interpretarlos
 ## 3. Componentes                  ← qué hace cada uno y qué se rompe si falta
 ## 4..N Procedimientos             ← precondición · comando · salida · verificación
-## Incidencias frecuentes          ← formato B.2
+## Si algo falla                   ← tabla de la plantilla + entradas B.2
 ## Escalamiento                    ← criterios OBSERVABLES + qué adjuntar
 ## Qué NO hacer                    ← acción → consecuencia
 ```

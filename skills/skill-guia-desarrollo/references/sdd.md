@@ -50,28 +50,25 @@ Todo fichero de `docs/sdd/` abre con la cabecera mínima (`documentacion-codigo.
 
 ## Ciclo de vida: los directorios de estado dentro de SDD
 
-Los directorios de `_local/operacion/` (definidos en la skill `operacion-puesto`) son la
-cola de trabajo del puesto; SDD es cómo avanza cada item. **El agente lleva UNA tarea en
-mano**: lo demás se aparca, para no tener muchas a medias y ninguna bien.
+Los directorios de `_local/operacion/` son la cola de trabajo del puesto; SDD es cómo
+avanza cada item. **Qué es cada directorio, la regla de una tarea en mano y el orden de
+atención los define la skill `operacion-puesto`**; aquí solo cómo entra cada uno en SDD:
 
-| Directorio | Qué es | Entra en SDD |
-|---|---|---|
-| `urgencias/` | Lo que aparece **al analizar datos** y hay que **transmitir o accionar ya para evitar pérdidas** | Interrumpe: se avisa o se propone la acción (R-08) antes que nada. Si exige cambiar código, después del arreglo se escribe su spec ligera retroactiva antes de cerrar |
-| `seguimiento/` | Lo que corre ahora y **cómo re-chequearlo** | La spec en ejecución que cruza sesiones: tarea en curso y cómo verla |
-| `pendientes/` | **Plan corto aparcado**: lo que surge mientras se ejecuta otra cosa —una idea, información nueva, más datos— | No se toma hasta cerrar la tarea en mano. Al tomarlo, se convierte en spec ligera y sus tareas |
-| `planificacion/` | **Cambio superior** que requiere muchas tareas | Fases 1-4 completas en `docs/sdd/specs/<cambio>/`; el item **apunta** ahí, no copia. Aprobado el plan, la fase 5 genera `tareas.md` y el item pasa a su `historico/` |
-| `sugerencias/` | Idea sin diseñar | Antes de SDD. Al decidirse, va a `pendientes/` o a `planificacion/` según su tamaño |
+| Directorio | Entra en SDD |
+|---|---|
+| `urgencias/` | Interrumpe: se avisa o se propone la acción (R-08) antes que nada. Si exige cambiar código, después del arreglo se escribe su spec ligera retroactiva antes de cerrar |
+| `seguimiento/` | La spec en ejecución que cruza sesiones: tarea en curso y cómo verla |
+| `pendientes/` | No se toma hasta cerrar la tarea en mano. Al tomarlo, se convierte en spec ligera y sus tareas |
+| `planificacion/` | Fases 1-4 completas en `docs/sdd/specs/<cambio>/`; el item **apunta** ahí, no copia. Aprobado el plan, la fase 5 genera `tareas.md` y el item pasa a su `historico/` |
+| `sugerencias/` | Antes de SDD. Al decidirse, va a `pendientes/` o a `planificacion/` según su tamaño |
 
 **Las tareas concretas solo salen de una planificación** —de un plan grande o del plan
 corto de un pendiente— y viven en el `tareas.md` (o la sección «Tareas») de su spec,
 versionadas con el repositorio. No se duplican como items de `_local/operacion/`.
 
-**Orden de atención:** urgencias → seguimiento de lo que corre → y luego, según la fase:
-
-- **Descubrimiento** (analizar, diagnosticar, explorar): `pendientes/` primero; lo que se
-  aprende cambia qué conviene hacer.
-- **Cambio planificado**: la siguiente tarea de `tareas.md`; los pendientes esperan a que
-  cierre la tarea en mano y se priorizan entonces.
+En el orden de atención de `operacion-puesto`, las tareas de un **cambio planificado** son
+las de su `tareas.md`: se toma la siguiente, y los pendientes esperan a que cierre la tarea
+en mano.
 
 **Cierre:** una tarea se marca en `tareas.md` solo validada; un item cerrado se mueve a
 su `historico/` (regla del puesto). Una spec terminada pasa a `estado: vigente` y sigue
@@ -84,7 +81,7 @@ siendo la documentación del comportamiento.
 | **Cada sesión abre leyendo `tareas.md` y el `CHANGELOG.md` entero** de la spec activa, y reporta estado y primera tarea abierta antes de tocar código. Cierra con una entrada al inicio del registro, una por sesión o bloque significativo. | Es la verdad de lo hecho, y el usuario puede redirigir antes. |
 | **Las tareas se acuerdan con el usuario:** no se inventan, y añadir o quitar un bloque entero se discute antes. Se marca solo lo terminado; una prueba en rojo deja la tarea abierta, y lo que queda a medias, abierto con una sub-tarea que dice qué falta. | Una tarea marcada sin estarlo esconde lo que falta. |
 | **La tarea obsoleta se tacha con su razón;** no se borra. La spec y el plan no se editan sin anotarlo en el registro. | Lo quitado en silencio es trabajo que nadie decidió no hacer. |
-| **Preparar el despliegue no es desplegar.** Desplegar, publicar, entregar o hacer commit es otra tarea, con aprobación explícita en su turno (R-08, R-10). | El permiso de una tarea no cubre la siguiente. |
+| **Preparar el despliegue no es desplegar.** Desplegar, operar sobre un servidor, hacer push, publicar o entregar es otra tarea, con aprobación explícita en su turno (R-08, R-10): la lista del cierre de `SKILL.md`. | El permiso de una tarea no cubre la siguiente. |
 
 Estado al abrir sesión:
 

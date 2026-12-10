@@ -42,4 +42,7 @@ tags: [runbook, operacion]
 |---|---|---|
 | <fragmento estable del error, sin coordenadas> | <causa, y cómo confirmarla> | <acción o nodo a consultar> |
 
+<!-- Un incidente que no cabe en una fila: entrada completa aquí debajo, con el síntoma
+     literal como título ### (formato B.2 de base-conocimiento-operacion). -->
+
 Relacionado: [[stack]], [[modulo-<nombre>]]

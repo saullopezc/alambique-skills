@@ -8,6 +8,8 @@ cierre del ciclo. El destilado en sí lo escribe el asistente, no este código.
 
 Author       : Saul López
 Created Date : 2026-10-14
+Modified By  : Saul López
+Modified Date: 2026-12-10
 """
 
 import json
@@ -123,8 +125,10 @@ def aviso_destilado(project_dir: Path, context_dir: Path) -> str:
         "",
         "Criterio, y es lo que decide si la memoria sirve:",
         "  SÍ  — lo que cambia cómo se trabaja en este proyecto: lineamientos,",
-        "        decisiones vigentes, trampas del entorno, qué instrumento hay",
-        "        que mirar antes de concluir, qué no se toca.",
+        "        decisiones vigentes, qué instrumento hay que mirar antes de",
+        "        concluir, qué no se toca. Una trampa (lo que ya rompió una vez)",
+        "        no va aquí: una línea en «Trampas conocidas» del fichero de",
+        "        contexto del proyecto.",
         "  NO  — la crónica: quién hizo qué, en qué sesión, en qué orden, con",
         "        cuántos intentos. Eso ya está en los resúmenes.",
         "  Prueba: si la frase solo sirve para contar la historia y no cambia",

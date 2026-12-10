@@ -37,9 +37,10 @@ Modified Date : <fecha de hoy, formato del propio fichero>
 
 Con el marco alambique, un mecanismo vigila la firma, el sello y que ninguna IA figure
 como autor, solo en los harness para los que trae adaptador: si avisa, se lee el motivo y
-no se sella por inercia. Sin él, depende de quien escribe. El mecanismo tampoco ve el
-mensaje de commit —un `Co-Authored-By` entra sin aviso—, lo escrito por redirección de
-shell ni las extensiones que no mira: eso se revisa al preparar el commit.
+no se sella por inercia. Sin él, depende de quien escribe. El mensaje de commit lo mira
+otro mecanismo, la puerta del mensaje, solo en los repositorios donde está instalada; lo
+escrito por redirección de shell y las extensiones que el guard no mira se revisan al
+preparar el commit.
 
 ## Cabecera mínima
 

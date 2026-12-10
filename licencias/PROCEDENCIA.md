@@ -34,6 +34,8 @@ el esqueleto es del original.
 4. La regla de borrar coberturas no alcanza a las que llevan incertidumbre real.
 5. Sin persistencia con interruptor (`stop adhd mode`), sin el `description` del original
    y sin sus ejemplos en inglés.
+6. Una regla propia añadida, la 11: quince líneas como máximo, con las mismas excepciones
+   (explicación pedida, completitud).
 
 ---
 

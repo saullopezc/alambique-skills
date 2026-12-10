@@ -117,8 +117,10 @@ no se toma: se aparca como plan corto en `pendientes/` (un cambio superior, en `
 prioriza al cerrar la tarea en curso; lo que al analizar datos hay que transmitir o accionar ya para
 evitar pérdidas, a `urgencias/`, y eso sí interrumpe. **Las tareas concretas salen de un plan** —corto
 o grande— y viven donde diga el método: en código, el `tareas.md` de la spec SDD
-(`skill-guia-desarrollo`, `references/sdd.md`). Una pregunta o un ajuste de una línea no abre item ni
-spec. El **«Terminado cuando»** de cada tarea separa dos listas:
+(`skill-guia-desarrollo`, `references/sdd.md`); fuera de código, la sección «Tareas» del propio item.
+Una pregunta o un ajuste de una línea no abre item; si el ajuste cambia un comportamiento, su
+criterio va a la spec que lo cubre, o a una ligera si no hay ninguna (`sdd.md`). El **«Terminado cuando»** de cada tarea separa
+dos listas:
 
 - **Imprescindible** — lo funcional pedido, lo no funcional que el requisito exige (seguridad,
   rendimiento, operabilidad), la validación con su evidencia en `qa/` y la documentación. Es todo
@@ -167,6 +169,8 @@ avanza ningún imprescindible, parar: cerrar lo que está o hacer UNA pregunta q
 10. **Sin preámbulo, sin recuento, sin cortesía de cierre.** Nada de "Voy a...", "Buena pregunta",
     "Mirando tu..."; ni "Espero que ayude", "cualquier cosa me dices". Empezar por la respuesta y
     terminar cuando la respuesta termina.
+11. **15 líneas como máximo**, salvo que se pida explicación (abajo) o que la completitud sea el
+    requisito (punto 8).
 
 **Cuándo la forma cede** (el fondo manda, la forma se mantiene):
 
@@ -216,8 +220,10 @@ Comprobación final: leyendo **solo la primera y la última línea**, ¿se sabe 
 ## Documentos vivos
 
 Reflejan el estado real, no el inicial. Actualizar **al confirmar** el hallazgo (no al final):
-dependencia/config → `README`/`docs`; lineamiento, decisión vigente o trampa propios del proyecto →
-memoria persistente; convención → fichero de contexto del proyecto; avance → el registro de cambios
+dependencia/config → `README`/`docs`; lineamiento o decisión vigente propios del proyecto →
+memoria persistente; trampa (lo que ya rompió una vez) → una línea en «Trampas conocidas» del fichero
+de contexto del proyecto, que se versiona y se carga siempre, y su detalle al runbook; convención →
+fichero de contexto del proyecto; avance → el registro de cambios
 del plan; lección que sirve en otros proyectos, o directriz nueva validada en sesión → la **fuente**
 de la skill que corresponda (nunca su copia instalada: reinstalar la sustituye). **No duplicar** (una
 regla, un dueño); corregir o eliminar lo obsoleto. Si un doc contradice al código real, corregirlo
@@ -231,9 +237,10 @@ estimada: una hora inventada invalida el registro).
   descomponer → **preguntar 1-2 dudas clave + confirmar stack** → recién entonces plan (objetivo,
   segmentación, checklist, archivos, decisiones). No escribir código antes de tener respuestas.
   **El plan tiene una sola casa:** en código, la spec SDD del proyecto (`docs/sdd/specs/<cambio>/`,
-  `skill-guia-desarrollo`); fuera de código, `_local/operacion/planificacion/<tarea>.md`, salvo que
-  la convención del proyecto o del puesto fije otra. Un item de `planificacion/` apunta a su spec, no
-  la copia.
+  `skill-guia-desarrollo`); fuera de código, el propio item de `_local/operacion/` (`pendientes/` o
+  `planificacion/` según tamaño) con una sección «Tareas», que al aprobarse se mueve a `seguimiento/`
+  mientras corre (`operacion-puesto`), salvo que la convención del proyecto o del puesto fije otra.
+  Un item de `planificacion/` apunta a su spec, no la copia.
 - **No cabe en una sesión** (tarea difusa, o que "suena a mucho trabajo"): **parar y proponer estructura
   ANTES de escribir código** — en código, la spec SDD completa (spec, plan, tareas y registro de
   cambios); fuera, el mismo fichero de plan por fases, cada una con su criterio de cierre
@@ -278,8 +285,9 @@ delega igual con el de por defecto.
   del directorio de trabajo de la sesión, normalmente la raíz del proyecto, que tiene que estar ignorado por git: esta skill no lo pone, y solo el guardado de compactación lo comprueba antes de escribir), y **no se versiona**: al repositorio sube solo su destilado sin
   datos reales (ADR, runbook, fichero de contexto) o, por decisión explícita, una versión sintetizada: recortar no basta.
 - **Memoria persistente** (la que el harness conserva entre sesiones, si la ofrece) **= lo que
-  cambia cómo se trabaja en este proyecto:** lineamientos, decisiones vigentes y trampas del
-  entorno. Nunca la crónica; y lo que sirve en otros proyectos no va aquí, va a una skill.
+  cambia cómo se trabaja en este proyecto:** lineamientos y decisiones vigentes. Las trampas no:
+  van al fichero de contexto del proyecto. Nunca la crónica; y lo que sirve en otros proyectos no va
+  aquí, va a una skill.
 
 Piezas de la memoria de sesión:
 

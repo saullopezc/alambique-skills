@@ -27,7 +27,8 @@ Lo que no tiene tipo propio:
 - **Incidente o fallo resuelto** → un `runbook-<slug>`, o una fila en «Si algo falla»
   del runbook que ya cubre ese procedimiento. Lleva el síntoma literal, la causa, cómo
   confirmarla, la solución y cómo verificar que quedó resuelto; si el síntoma engañaba,
-  la pista real.
+  la pista real. Lo que no cabe en una fila va debajo de la tabla, como entrada de
+  incidente (formato B.2 de la skill `base-conocimiento-operacion`).
 - **As-built** → `arquitectura` o el `modulo-*` afectado; si hubo elección, además una
   `decision-*`.
 

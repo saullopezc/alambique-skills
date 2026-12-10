@@ -23,7 +23,7 @@ ingeniería y base de conocimiento— para cualquier harness, sin datos de clien
 | P-01 | Cero datos de cliente: el repositorio es público (C0) | observado: `gh repo view` → `PUBLIC`, 2026-12-10 |
 | P-02 | Una regla, un dueño: si dos skills desarrollan lo mismo, una cita a la otra | observado: `skill-asistente-colaborativo/SKILL.md` («Capas y precedencia») |
 | P-03 | La `description` de cada `SKILL.md` no pasa de 1024 caracteres. Lo comprueba en parte la puerta de commit del marco, donde está instalada; lo que no ve, en su cabecera (`marco/mecanismos/puerta.sh`) | decidido 2026-12-10 |
-| P-04 | Firma una persona; sin atribución a IA en commits, cabeceras ni documentos (R-11) | observado: historial; hoy sin mecanismo aquí (la puerta del mensaje no está instalada en este clon) |
+| P-04 | Firma una persona; sin atribución a IA en commits, cabeceras ni documentos (R-11) | observado: historial. Lo comprueba en parte la puerta del mensaje del marco (`commit-msg`, instalada en este clon el 2026-12-10); lo que no ve, en su cabecera |
 
 ## Restricciones
 

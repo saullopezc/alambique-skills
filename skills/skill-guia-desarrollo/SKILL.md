@@ -1,6 +1,6 @@
 ---
 name: skill-guia-desarrollo
-description: Baseline de ingeniería para cualquier lenguaje — proceso, arquitectura, seguridad, pruebas, revisión y documentación. Activar al crear, diseñar, refactorizar o estructurar código; y con "arquitectura", "clean architecture", "SOLID"; "seguridad", "OWASP", "secretos", "sanitizar input"; "tests", "cobertura", "casos límite", "validar el cambio", "evidencia de QA"; "code review", "revisa el PR"; "SQL", "query lenta", "N+1"; "Docker"; "logging"; "commit", "ramas", "CI", "pre-commit"; "contrato de salida"; "autoría"; "documenta este proyecto", "ADR"; "planifica este cambio", "multifase"; "SDD", "spec", "constitución", "proyecto nuevo"; "buenas prácticas". Cubre TAMBIÉN el lenguaje concreto, como principios y sin recetas de framework — C (.c .h, punteros, memoria, embebido; de C++ solo lo común), Java/JVM (.java), Python (.py, asyncio), Perl (.pl .pm .t, regex) — activar igual con "revisar <lenguaje>"; el detalle, en references/lenguajes/<lenguaje>.md, bajo demanda. Es la capa base de cualquier trabajo de código.
+description: Baseline de ingeniería para cualquier lenguaje — proceso, arquitectura, seguridad, pruebas, revisión y documentación. Activar al crear, diseñar, refactorizar o estructurar código; y con "arquitectura", "clean architecture", "SOLID"; "seguridad", "OWASP", "secretos", "sanitizar input"; "tests", "cobertura", "casos límite", "validar el cambio", "evidencia de QA"; "code review", "revisa el PR"; "SQL", "query lenta", "N+1"; "Docker"; "logging"; "commit", "ramas", "GitFlow", "git flow", "CI", "pre-commit"; "contrato de salida"; "autoría"; "documenta este proyecto", "ADR"; "planifica este cambio", "multifase"; "SDD", "spec", "constitución", "proyecto nuevo"; "buenas prácticas". Cubre TAMBIÉN el lenguaje concreto, como principios y sin recetas de framework — C (.c .h, punteros, memoria, embebido; de C++ solo lo común), Java/JVM (.java), Python (.py, asyncio), Perl (.pl .pm .t, regex) — activar igual con "revisar <lenguaje>"; el detalle, en references/lenguajes/<lenguaje>.md, bajo demanda. Es la capa base de cualquier trabajo de código.
 ---
 
 # Baseline de Ingeniería
@@ -136,6 +136,6 @@ Cada una es compacta: las reglas necesarias de su materia y, donde hace falta, e
 | `contrato-salida.md` | Cambiar algo que otro sistema consume: las 6 preguntas de la pérdida de información |
 | `documentacion-codigo.md` | Comentarios, autoría y sellado `Modified By`, cabecera mínima de documento |
 | `checklists.md` | Listas de comprobación de complejidad y de rendimiento |
-| `git.md` | Commits convencionales, ramas, checklist pre-PR, higiene del repo, barrido antes de versionar |
+| `git.md` | Commits convencionales, ramas con GitFlow (por defecto, con excepción declarada), checklist pre-PR, higiene del repo, barrido antes de versionar |
 | `tooling.md` | SAST y secretos, editor, `.editorconfig`, hooks de pre-commit, pipeline CI/CD |
 | `logging.md` | Niveles, qué se loguea y qué no, trazas, anti-patrones |

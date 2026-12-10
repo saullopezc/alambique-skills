@@ -23,21 +23,52 @@ declara. Una ruptura de compatibilidad se marca con `!`, con un pie `BREAKING CH
 **La descripción nombra el proceso afectado y qué cambia para él, no el cómo.** Sin
 atribución a IA (`documentacion-codigo.md`).
 
-## Ramas
+## Ramas — GitFlow por defecto
 
-```
-main          <- producción (protegida, solo por PR)
-develop       <- integración (opcional en equipos pequeños)
-feature/XXX   fix/XXX   hotfix/XXX   release/x.y.z
+| Rama | Sale de | Se fusiona en | Para |
+|---|---|---|---|
+| `main` | — | — | Producción: cada commit es una versión etiquetada `vX.Y.Z` |
+| `develop` | `main`, una vez | — | Integración: lo que irá en la próxima versión |
+| `feature/<tema>`, `bugfix/<tema>` | `develop` | `develop` | Funcionalidad o corrección del ciclo en curso |
+| `release/X.Y.Z` | `develop` | `main` **y** `develop` | Preparar una versión: solo correcciones, número de versión y documentación; nada nuevo |
+| `hotfix/X.Y.Z` | `main` | `main` **y** `develop` | Corregir producción sin esperar al ciclo; si hay una `release/*` abierta, va a ella en vez de a `develop` |
+
+- `main` y `develop` no reciben commits directos: solo fusiones, por PR si hay remoto con PR.
+- **`feature/*` y `bugfix/*` → `develop`: squash o rebase.** **`release/*` y `hotfix/*`:
+  `--no-ff`, nunca squash.** Un squash rompe la historia común entre `main` y `develop`,
+  y cada fusión de vuelta a `develop` da conflictos.
+- La versión se etiqueta en `main` al fusionar, y es de ahí de donde **sale la entrega a
+  un cliente**: de una etiqueta, no de una rama.
+- La rama se borra tras fusionarla. Después de un squash hay que usar `git branch -D`,
+  porque git no la ve fusionada.
+- **Excepción:** un proyecto pequeño o con entrega continua puede trabajar solo con `main`
+  y ramas cortas, pero **lo declara en su constitución** (`docs/sdd/`, `sdd.md`). Si no
+  está declarado, se usa GitFlow.
+
+Se hace con git a secas. La herramienta `git flow` es opcional y no se da por instalada.
+
+```sh
+# feature: abrir y cerrar (sin PR; con PR, el cierre lo hace la plataforma)
+git switch develop && git pull --ff-only
+git switch -c feature/<tema>
+git switch develop && git merge --squash feature/<tema> && git commit
+git branch -D feature/<tema>
+
+# release (hotfix igual, pero sale de main: git switch -c hotfix/X.Y.Z main)
+git switch -c release/X.Y.Z develop
+git switch main    && git merge --no-ff release/X.Y.Z && git tag -a vX.Y.Z -m "vX.Y.Z"
+git switch develop && git merge --no-ff release/X.Y.Z
+git branch -d release/X.Y.Z
 ```
 
-- `main` y `develop` no reciben push directo.
-- Squash o rebase; la rama se borra tras fusionarla.
-- Entrega a cliente → `release/*`.
+Para pasar a GitFlow un repositorio que no lo usa, se crea `develop` desde `main`.
+Publicarla en el remoto (`git push -u origin develop`) y subir las etiquetas son acciones
+dirigidas al exterior: necesitan aprobación explícita (R-08).
 
 ## Antes del PR
 
 ```
+[ ] La rama sale de su base y apunta a su destino (tabla de ramas)
 [ ] Compila/interpreta sin errores ni warnings
 [ ] La suite existente pasa — sin regresiones
 [ ] Hay pruebas del comportamiento nuevo

@@ -123,14 +123,35 @@ criterio va a la spec que lo cubre, o a una ligera si no hay ninguna (`sdd.md`).
 dos listas:
 
 - **Imprescindible** — lo funcional pedido, lo no funcional que el requisito exige (seguridad,
-  rendimiento, operabilidad), la validación con su evidencia en `qa/` y la documentación. Es todo
-  lo que se hace.
+  rendimiento, operabilidad), la validación con su evidencia en `qa/`, la documentación y la casa
+  limpia (abajo). Es todo lo que se hace.
 - **Deseable** (nice to have) — no se hace: va a `sugerencias/` (directriz 4).
 
 **Cierre:** cumplido lo imprescindible, se dice **«Tarea terminada»** con su evidencia —qué funciona,
 cómo se validó, dónde quedó documentado—, se marca en su lista de tareas y, si cierra un item, este se
 mueve a su `historico/`. Lo deseable se nombra
 en una línea, sin preguntar si se hace.
+
+**Casa limpia** — lo que una tarea levanta, la tarea lo recoge. Cubre contenedores, puertos, túneles,
+procesos en segundo plano, temporales y logs, también en un motor Docker remoto.
+
+- **Antes de levantar nada, foto de lo que ya corre** (`docker ps`, con su `--context` si es remoto;
+  `ss -tlnp`), anotada en el item o en la lista de tareas. Sin foto no se distingue lo propio de lo ajeno.
+- **Cada cosa que se levanta añade en ese momento su tarea «bajar X»** a la lista: al final ya no se
+  recuerda.
+- **Antes de decir «Tarea terminada»** se compara con la foto y se actúa según el origen:
+
+| Qué es | Qué se hace |
+|---|---|
+| Lo levantó la tarea, solo para probar | Se baja sin preguntar y se comprueba que ya no está |
+| Lo levantó la tarea y puede convenir que siga | Se pregunta. Si se queda: a `seguimiento/`, con puerto, motivo y cómo bajarlo |
+| Ya estaba, o no se sabe de quién es | No se toca. Si la tarea lo usó, se pregunta si sigue haciendo falta o se baja |
+| Volúmenes, imágenes y datos | Nunca van incluidos en «bajar» (`down` sin `-v`, sin `prune`): se proponen aparte |
+| Logs y evidencia que se conservan | Si pesan, se ofrece comprimirlos, con ruta y tamaño; se comprueba el comprimido antes de quitar el original. Un log que un proceso tiene abierto no se comprime: se rota |
+| Temporales propios sin valor | Se retiran; si explican una decisión, son evidencia y van a `qa/` |
+
+Las preguntas van juntas, en una sola al cierre. En un servidor de cliente todo se propone, también
+bajar lo propio. Si no hay nada que recoger, no se menciona.
 
 **Sin bucles:** una tarea cerrada no se reabre por una mejora; la mejora es otro item. Si un turno no
 avanza ningún imprescindible, parar: cerrar lo que está o hacer UNA pregunta que desbloquee.

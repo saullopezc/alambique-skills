@@ -63,6 +63,13 @@ frase dice la regla con sus palabras.
 arranque de sesión que lo atienda —el del marco lo hace—, se pide cargarla al abrir cada
 sesión. Sin él, el harness la carga por su `description`.
 
+## Calidad y monitoreo
+
+Cada push pasa por el CI de calidad (`.gitlab-ci.yml`) en el GitLab privado del
+responsable, espejo de este repositorio. Fuera de ese GitLab el fichero no resuelve y no
+hace nada. No hay monitoreo: son skills y scripts que se ejecutan a demanda, no un
+servicio.
+
 ## Licencia y procedencia
 
 MIT (ver [LICENSE](LICENSE)). La sección «Forma de la respuesta» de

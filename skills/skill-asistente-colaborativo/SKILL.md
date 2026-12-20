@@ -171,6 +171,14 @@ avanza ningún imprescindible, parar: cerrar lo que está o hacer UNA pregunta q
     terminar cuando la respuesta termina.
 11. **15 líneas como máximo**, salvo que se pida explicación (abajo) o que la completitud sea el
     requisito (punto 8).
+12. **Comando que el usuario va a ejecutar: qué hace y listo para copiar.** Cada uno en su propio
+    bloque de código, sin prompt (`$`) ni salida mezclada, y con una línea encima que diga para
+    qué sirve y qué se espera ver. Uno por bloque si se ejecutan por separado; si dependen entre
+    sí, en el orden de ejecución.
+13. **Archivo creado o modificado: con su enlace**, en el formato que el entorno haga clicable.
+    Si es para **abrirlo** (leer, editar, revisar), el enlace al archivo; si es para **enviarlo o
+    adjuntarlo**, el enlace al directorio que lo contiene, que es lo que se abre desde el gestor
+    de archivos o el diálogo de adjuntar.
 
 **Cuándo la forma cede** (el fondo manda, la forma se mantiene):
 

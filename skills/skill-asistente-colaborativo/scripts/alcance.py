@@ -43,7 +43,7 @@ def _git(nivel: Path, *orden: str) -> "subprocess.CompletedProcess | None":
     try:
         return subprocess.run(
             ["git", "-C", str(nivel), *orden],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, timeout=10, check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -99,7 +99,7 @@ def comprobar_alta(caduca: "str | None", hoy: "date | None" = None) -> None:
     try:
         limite = date.fromisoformat(caduca)
     except ValueError:
-        raise Fin(1, f"la caducidad del alta no es una fecha AAAA-MM-DD: {caduca!r}; {RENOVAR}")
+        raise Fin(1, f"la caducidad del alta no es una fecha AAAA-MM-DD: {caduca!r}; {RENOVAR}") from None
     if (hoy or date.today()) > limite:
         raise Fin(1, f"el alta del hook caducó el {limite.isoformat()}; {RENOVAR}")
 

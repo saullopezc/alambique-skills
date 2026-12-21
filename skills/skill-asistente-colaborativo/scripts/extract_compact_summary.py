@@ -98,11 +98,14 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from alcance import (  # noqa: E402
-    PATRON_RESUMEN, capa_local, comprobar_alta, directorio_contexto, registrar,
+    PATRON_RESUMEN,
+    capa_local,
+    comprobar_alta,
+    directorio_contexto,
+    registrar,
 )
 from destilado import aviso_destilado, marcar_destilado  # noqa: E402
 from harness import Fin, cwd_to_claude_slug, diag, find_most_recent_jsonl  # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Extracción del resumen compactado
@@ -145,7 +148,7 @@ def extract_summary(jsonl_path: Path) -> tuple:
     marcado = por_frase = sello = None
     hubo_frontera = False
 
-    with open(jsonl_path, "r", encoding="utf-8", errors="replace") as f:
+    with open(jsonl_path, encoding="utf-8", errors="replace") as f:
         for raw_line in f:
             raw_line = raw_line.strip()
             if not raw_line:
@@ -229,7 +232,7 @@ def save_summary(project_dir: Path, summary: str, compact_timestamp) -> tuple:
         return previo, False
 
     try:
-        dt = datetime.fromisoformat(compact_timestamp.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(compact_timestamp.replace("Z", "+00:00"))  # noqa: FURB162 - fromisoformat only accepts "Z" from Python 3.11
         if dt.tzinfo is not None:
             dt = dt.astimezone()      # el transcript sella en UTC
     except (ValueError, AttributeError, TypeError):
@@ -439,7 +442,8 @@ def guardar(args: list, evento: dict, es_hook: bool, caduca: "str | None") -> in
         # waits for it; the hook answers at once.
         desde = time.time() - MARGEN_FRONTERA
         if lanzar_espera():
-            return guardar_cuando_aparezca(capa, jsonl_path, desde)
+            guardar_cuando_aparezca(capa, jsonl_path, desde)
+            return 0
         print(recordatorio_operacion(capa, directorio_contexto(capa), pendiente=True))
         return 0
 
@@ -472,7 +476,7 @@ INTERVALO = 2
 def epoch_de(sello) -> "float | None":
     """El sello ISO del transcript como segundos epoch, o None si no se lee."""
     try:
-        return datetime.fromisoformat(sello.replace("Z", "+00:00")).timestamp()
+        return datetime.fromisoformat(sello.replace("Z", "+00:00")).timestamp()  # noqa: FURB162 - fromisoformat only accepts "Z" from Python 3.11
     except (ValueError, AttributeError, TypeError):
         return None
 
@@ -495,7 +499,7 @@ def lanzar_espera() -> bool:
     return True
 
 
-def guardar_cuando_aparezca(capa: Path, jsonl_path: Path, desde: float) -> int:
+def guardar_cuando_aparezca(capa: Path, jsonl_path: Path, desde: float) -> None:
     """
     En el hijo: espera hasta ESPERA_MAXIMA segundos a que el transcript tenga
     una frontera de compactación posterior a `desde` seguida de su resumen, y
@@ -511,16 +515,15 @@ def guardar_cuando_aparezca(capa: Path, jsonl_path: Path, desde: float) -> int:
                 output_path, es_nuevo = save_summary(capa, summary, compact_ts)
                 registrar("hook", "guardado" if es_nuevo else "ya-guardado",
                           f"{output_path} (transcript {jsonl_path.name})")
-                return 0
+                return
             if time.time() >= limite:
                 registrar("hook", "no-guardado",
                           f"en {ESPERA_MAXIMA} s no apareció el resumen de esta compactación "
                           f"(transcript {jsonl_path.name})")
-                return 0
+                return
             time.sleep(INTERVALO)
     except Exception as e:  # noqa: BLE001 - detached: log and exit
         registrar("hook", "no-guardado", f"error inesperado, {type(e).__name__}: {e}")
-        return 0
 
 
 def main() -> int:
@@ -539,7 +542,7 @@ def main() -> int:
         return guardar(args, evento, es_hook, caduca)
     except Fin as e:
         motivo, codigo = e.motivo, e.codigo
-    except Exception as e:  # ningún fallo imprevisto termina en traza
+    except Exception as e:  # noqa: BLE001 - ningún fallo imprevisto termina en traza
         motivo, codigo = f"error inesperado, {type(e).__name__}: {e}", 1
 
     # La ejecución que no guarda también deja constancia (R-09).
